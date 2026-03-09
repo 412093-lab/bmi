@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI 滑桿計算機</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+        }
+        .card {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        /* 客製化滑桿樣式 */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #e5e7eb;
+            border-radius: 4px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white card rounded-3xl p-8 w-full max-w-md">
+        <h1 class="text-3xl font-bold text-center text-gray-800 mb-8">BMI 計算機</h1>
+        
+        <!-- 輸入區：滑桿 -->
+        <div class="space-y-8">
+            <!-- 身高滑桿 -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-sm font-medium text-gray-700">身高 (公分)</label>
+                    <span id="height-val" class="text-xl font-bold text-blue-600">170</span>
+                </div>
+                <input type="range" id="height" min="100" max="220" value="170" step="1"
+                    oninput="updateUI()" class="w-full">
+            </div>
+            
+            <!-- 體重滑桿 -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-sm font-medium text-gray-700">體重 (公斤)</label>
+                    <span id="weight-val" class="text-xl font-bold text-blue-600">65</span>
+                </div>
+                <input type="range" id="weight" min="30" max="150" value="65" step="0.5"
+                    oninput="updateUI()" class="w-full">
+            </div>
+        </div>
+
+        <!-- 即時結果顯示區 -->
+        <div id="result-container" class="mt-8 p-6 rounded-2xl text-center transition-all duration-300 bg-green-50">
+            <p class="text-gray-600 text-sm">您的 BMI 數值為</p>
+            <div id="bmi-value" class="text-6xl font-black my-2 text-green-600">22.5</div>
+            <div id="bmi-status" class="text-xl font-bold px-6 py-1 rounded-full inline-block text-green-600">正常範圍</div>
+        </div>
+
+        <!-- 參考資訊區 -->
+        <div class="mt-8 border-t pt-6">
+            <h3 class="text-lg font-bold text-gray-800 mb-3">BMI 標準參考值</h3>
+            <div class="text-sm space-y-2 text-gray-600">
+                <div class="flex justify-between border-b pb-1 font-bold text-green-600">
+                    <span>正常範圍 (理想值)</span>
+                    <span>18.5 – 24</span>
+                </div>
+                <div class="flex justify-between border-b pb-1">
+                    <span>體重過輕</span>
+                    <span class="text-blue-500">&lt; 18.5</span>
+                </div>
+                <div class="flex justify-between border-b pb-1">
+                    <span>過重</span>
+                    <span>24 – 27</span>
+                </div>
+                <div class="flex justify-between border-b pb-1">
+                    <span>輕度肥胖</span>
+                    <span>27 – 30</span>
+                </div>
+                <div class="flex justify-between">
+                    <span>重度肥胖</span>
+                    <span class="text-red-600">≥ 35</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateUI() {
+            const height = document.getElementById('height').value;
+            const weight = document.getElementById('weight').value;
+            
+            // 更新畫面上顯示的滑桿數值
+            document.getElementById('height-val').innerText = height;
+            document.getElementById('weight-val').innerText = weight;
+
+            calculateBMI(height, weight);
+        }
+
+        function calculateBMI(heightCm, weight) {
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+            const resultContainer = document.getElementById('result-container');
+            const bmiDisplay = document.getElementById('bmi-value');
+            const statusDisplay = document.getElementById('bmi-status');
+
+            bmiDisplay.innerText = bmi;
+
+            let status = "";
+            let colorClass = "";
+            let bgClass = "";
+
+            if (bmi < 18.5) {
+                status = "體重過輕";
+                colorClass = "text-blue-600";
+                bgClass = "bg-blue-50";
+            } else if (bmi < 24) {
+                status = "正常範圍";
+                colorClass = "text-green-600";
+                bgClass = "bg-green-50";
+            } else if (bmi < 27) {
+                status = "過重";
+                colorClass = "text-yellow-600";
+                bgClass = "bg-yellow-50";
+            } else if (bmi < 30) {
+                status = "輕度肥胖";
+                colorClass = "text-orange-600";
+                bgClass = "bg-orange-50";
+            } else if (bmi < 35) {
+                status = "中度肥胖";
+                colorClass = "text-red-500";
+                bgClass = "bg-red-50";
+            } else {
+                status = "重度肥胖";
+                colorClass = "text-red-700";
+                bgClass = "bg-red-100";
+            }
+
+            statusDisplay.innerText = status;
+            resultContainer.className = `mt-8 p-6 rounded-2xl text-center transition-all duration-300 ${bgClass}`;
+            bmiDisplay.className = `text-6xl font-black my-2 ${colorClass}`;
+            statusDisplay.className = `text-xl font-bold px-6 py-1 rounded-full inline-block ${colorClass}`;
+        }
+
+        // 初始化
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
